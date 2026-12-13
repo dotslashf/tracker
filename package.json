@@ -1,6 +1,6 @@
 {
   "name": "@getdotrelay/tracker",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Privacy-first, cookie-less web analytics tracker for Relay — script tag and npm SDK.",
   "license": "MIT",
   "type": "module",

@@ -76,8 +76,22 @@ function makeEnv(href = "https://app.example.com/docs?tab=api", title = "Relay D
     },
   } as unknown as Document;
 
+  const storage = new Map<string, string>();
+  const localStorage = {
+    getItem(key: string) {
+      return storage.has(key) ? (storage.get(key) ?? null) : null;
+    },
+    setItem(key: string, value: string) {
+      storage.set(key, String(value));
+    },
+    removeItem(key: string) {
+      storage.delete(key);
+    },
+  } as unknown as Storage;
+
   const windowObj = {
     doNotTrack: null,
+    localStorage,
     addEventListener(type: string, fn: (e: unknown) => void) {
       add(winListeners, type, fn);
     },
@@ -413,6 +427,70 @@ describe("module API", () => {
     const b = init({ websiteId: "site_a" });
     expect(typeof a.track).toBe("function");
     expect(typeof b.track).toBe("function");
+  });
+});
+
+describe("relay.disabled localStorage self-exclusion (SDK)", () => {
+  test("suppresses init, pageviews, SPA transitions, and custom events when set", () => {
+    for (const val of ["1", "true", "yes"]) {
+      const mock = makeEnv("https://app.example.com/");
+      mock.env.window.localStorage.setItem("relay.disabled", val);
+
+      const tracker = createRelayTracker("site_1", mock.env, "https://api.dotrelay.app", undefined, undefined, false, true, true);
+      expect(mock.beacons).toHaveLength(0);
+      expect(mock.docListenerCount("click")).toBe(0);
+      expect(mock.winListenerCount("popstate")).toBe(0);
+
+      mock.env.history.pushState(null, "", "/pricing");
+      expect(tracker.track("signup_click")).toBeUndefined();
+      expect(mock.beacons).toHaveLength(0);
+    }
+  });
+
+  test("allows tracking when unset or explicitly falsy ('0' / 'false')", () => {
+    for (const val of [null, "0", "false"]) {
+      const mock = makeEnv("https://app.example.com/");
+      if (val !== null) {
+        mock.env.window.localStorage.setItem("relay.disabled", val);
+      }
+
+      const tracker = createRelayTracker("site_1", mock.env, "https://api.dotrelay.app", undefined, undefined, false, true, true);
+      expect(mock.beacons).toHaveLength(1);
+      tracker.track("signup_click");
+      expect(mock.beacons).toHaveLength(2);
+      tracker.destroy();
+    }
+  });
+
+  test("suppresses subsequent events immediately when toggled mid-session", () => {
+    const mock = makeEnv("https://app.example.com/");
+    const tracker = createRelayTracker("site_1", mock.env, "https://api.dotrelay.app", undefined, undefined, false, true, true);
+    expect(mock.beacons).toHaveLength(1);
+
+    mock.env.window.localStorage.setItem("relay.disabled", "1");
+    mock.env.history.pushState(null, "", "/pricing");
+    tracker.track("signup_click");
+    expect(mock.beacons).toHaveLength(1);
+
+    mock.env.window.localStorage.removeItem("relay.disabled");
+    tracker.track("signup_click");
+    expect(mock.beacons).toHaveLength(2);
+    tracker.destroy();
+  });
+
+  test("fails open when reading localStorage throws", () => {
+    const mock = makeEnv("https://app.example.com/");
+    Object.defineProperty(mock.env.window, "localStorage", {
+      get() {
+        throw new Error("SecurityError");
+      },
+    });
+
+    const tracker = createRelayTracker("site_1", mock.env, "https://api.dotrelay.app", undefined, undefined, false, true, true);
+    expect(mock.beacons).toHaveLength(1);
+    tracker.track("signup_click");
+    expect(mock.beacons).toHaveLength(2);
+    tracker.destroy();
   });
 });
 

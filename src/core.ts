@@ -106,6 +106,13 @@ export function createRelayTracker(
       gpcVal === true ||
       gpcVal === "1");
 
+  if (__RELAY_SDK__) {
+    try {
+      const disabled = w.localStorage?.getItem("relay.disabled");
+      if (disabled && disabled !== "0" && disabled !== "false") return NOOP;
+    } catch {}
+  }
+
   if (!websiteId || !domainAllowed || dntBlocked) return NOOP;
 
   let endpoint: string;
@@ -136,6 +143,17 @@ export function createRelayTracker(
     data?: Record<string, unknown>,
     referrer?: string,
   ): string => {
+    // Self-exclusion via `localStorage.setItem("relay.disabled", "1")`, npm SDK
+    // only. `__RELAY_SDK__` is `false` in the IIFE build, so the minifier drops
+    // this block and the `<script>` bundle keeps zero storage references and its
+    // 1.5 KB gzip budget.
+    if (__RELAY_SDK__) {
+      try {
+        const disabled = w.localStorage?.getItem("relay.disabled");
+        if (disabled && disabled !== "0" && disabled !== "false") return "";
+      } catch {}
+    }
+
     // Pageview path exclusion, npm SDK only. `__RELAY_SDK__` is `false` in the
     // IIFE build, so the minifier drops this whole statement and the script tag
     // keeps its 1.5 KB budget. Custom events (type 2) are never filtered.
