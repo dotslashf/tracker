@@ -1,7 +1,7 @@
 # @getdotrelay/tracker
 
 Privacy-first, cookie-less web analytics tracker for [DotRelay](https://dotrelay.app).
-The same 1.5 KB (1,530 B) gzipped client, available as a script tag or an npm module.
+The same under-2 KB (1,836 B) gzipped client, available as a script tag or an npm module.
 
 - No cookies, no `localStorage`, no cross-site identifiers
 - `navigator.sendBeacon` with a `text/plain` body (no CORS preflight)
@@ -21,7 +21,7 @@ import { init, track, pageview } from "@getdotrelay/tracker";
 
 init({
   websiteId: "YOUR_WEBSITE_UUID",
-  host: "https://analytics.example.com", // your Relay worker origin
+  host: "https://analytics.example.com", // your DotRelay worker origin
 });
 
 track("signup_click", { plan: "pro" }); // returns the event_id (for ad dedupe)
@@ -35,7 +35,7 @@ the same `websiteId`, and never runs DOM work at import time.
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `websiteId` | `string` | required | Website UUID from the Relay dashboard |
+| `websiteId` | `string` | required | Website UUID from the DotRelay dashboard |
 | `host` | `string` | `window.location.origin` | Worker origin or a full ingestion endpoint URL |
 | `domains` | `string` | — | Comma-separated hostname allowlist (e.g. `"acme.com,www.acme.com"`) |
 | `respectDNT` | `boolean` | `false` | Honor browser DNT and Global Privacy Control |

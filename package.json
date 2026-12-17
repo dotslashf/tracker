@@ -1,7 +1,7 @@
 {
   "name": "@getdotrelay/tracker",
   "version": "0.1.3",
-  "description": "Privacy-first, cookie-less web analytics tracker for Relay — script tag and npm SDK.",
+  "description": "Privacy-first, cookie-less web analytics tracker for DotRelay — script tag and npm SDK.",
   "license": "MIT",
   "type": "module",
   "sideEffects": [
@@ -13,6 +13,7 @@
     "privacy",
     "cookie-less",
     "tracker",
+    "dotrelay",
     "relay"
   ],
   "homepage": "https://github.com/getdotrelay/tracker#readme",
